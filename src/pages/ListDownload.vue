@@ -13,49 +13,26 @@
     <q-list dark bordered separator style="max-width: 470px">
       <q-item clickable v-ripple class="download-item download-item-first">
         <q-item-section>
-          <q-item-label class="overline">BGB-Beitritt</q-item-label>
+          <q-item-label class="overline">BGB-Beitritt und FG-Mitgliedsantrag</q-item-label>
         </q-item-section>
 
         <q-item-section class="download-qr-column">
           <img
-            :src="URLDownloadBGBBeitrittSVG"
+            :src="URLDownloadBGBBeitrittFGMitgliedsantragSVG"
             alt="QR-Code BGB-Beitritt"
             class="download-qr-image"
           />
           <a
-            :href="URLDownloadBGBBeitritt"
+            :href="URLDownloadBGBBeitrittFGMitgliedsantrag"
             target="_blank"
             download
             class="download-url"
           >
-            planthegame.ch/downloads/BGB-Beitritt.pdf
+            planthegame.ch/downloads/BGB-Beitritt-FG-Mitgliedsantrag.pdf
           </a>
         </q-item-section>
       </q-item>
 
-      <div class="download-separator" aria-hidden="true"></div>
-
-      <q-item clickable v-ripple class="download-item download-item-second">
-        <q-item-section>
-          <q-item-label class="overline">FG-Mitgliedsantrag</q-item-label>
-        </q-item-section>
-
-        <q-item-section class="download-qr-column">
-          <img
-            :src="URLDownloadFGMitgliedsantragSVG"
-            alt="QR-Code FG-Mitgliedsantrag"
-            class="download-qr-image"
-          />
-          <a
-            :href="URLDownloadFGMitgliedsantrag"
-            target="_blank"
-            download
-            class="download-url"
-          >
-            planthegame.ch/downloads/FG-Mitgliedsantrag.pdf
-          </a>
-        </q-item-section>
-      </q-item>
     </q-list>
     </div>
 
@@ -65,10 +42,8 @@
 
 <script>
 import {
-  URLDownloadBGBBeitritt,
-  URLDownloadBGBBeitrittSVG,
-  URLDownloadFGMitgliedsantrag,
-  URLDownloadFGMitgliedsantragSVG
+  URLDownloadBGBBeitrittFGMitgliedsantrag,
+  URLDownloadBGBBeitrittFGMitgliedsantragSVG
 } from 'src/boot/utils.js'
 
 export default {
@@ -76,10 +51,8 @@ export default {
 
   data () {
     return {
-      URLDownloadBGBBeitritt,
-      URLDownloadBGBBeitrittSVG,
-      URLDownloadFGMitgliedsantrag,
-      URLDownloadFGMitgliedsantragSVG
+      URLDownloadBGBBeitrittFGMitgliedsantrag,
+      URLDownloadBGBBeitrittFGMitgliedsantragSVG
     }
   }
 }
