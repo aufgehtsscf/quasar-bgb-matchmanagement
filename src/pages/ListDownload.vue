@@ -28,7 +28,7 @@
             download
             class="download-url"
           >
-            planthegame.ch/downloads/BGB-Beitritt-FG-Mitgliedsantrag.pdf
+            planthegame.ch/downloads/BGB_Beitritt-FG_Mitgliedsantrag.pdf
           </a>
         </q-item-section>
       </q-item>
