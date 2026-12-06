@@ -1,5 +1,5 @@
 const IsAdministrator = false
-const ApplicationCode = 'HOME'
+const ApplicationCode = 'NGdoLbyd_330'
 
 // emailjs
 const serviceID = 'service_1z8boq8'
@@ -13,7 +13,7 @@ const OrderId2 = '8f26f0ad-d9d3-4c33-b1c9-f0560ee3ea11'
 
 const URLMatchManagementAPI = 'https://planthegame.ch'
 // const URLMatchManagementAPI = 'https://localhost:5200'
-const URLDownloadBGBBeitrittFGMitgliedsantrag = 'https://planthegame.ch/downloads/BGB_Beitritt-FG_Mitgliedsantrag.pdf'
+const URLDownloadBGBBeitrittFGMitgliedsantrag = 'https://fanclub-bgb.github.io/assets/pdfs/BGB_Beitritt-FG_Mitgliedsantrag.pdf'
 const URLDownloadBGBBeitrittFGMitgliedsantragSVG = 'https://planthegame.ch/downloads/BGB_Beitritt-FG_Mitgliedsantrag.svg'
 const URLOrderBasis = 'https://script.google.com/macros/s/AKfycbxpYbKFzUC6iSSlE913vWGLuvRZ7TbT8eXVn54Un7rm0KJa9vVGzuvu7d-V-tSuWSDjOw/exec'
 const URLProperties = 'https://script.google.com/macros/s/AKfycbxMU3wrrJ9m8Qcnpzu-0oC-APSA28i765lF_AHh6tVagXj1JpHz5glq8MY0GCPNbvdK/exec?sh=Properties'

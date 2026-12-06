@@ -154,16 +154,6 @@ let _TenantId = ''
 let _URLTenant = ''
 let _URLLink = ''
 
-const linksList = [
-  {
-    title: 'Wichtige Links',
-    caption: '',
-    icon: '',
-    url: '',
-    href: ''
-  }
-]
-
 export default defineComponent({
   name: 'MainLayout',
 
@@ -173,9 +163,17 @@ export default defineComponent({
 
   setup () {
     const leftDrawerOpen = ref(false)
+    const essentialLinks = ref([
+      {
+        title: 'Wichtige Links',
+        caption: '',
+        icon: '',
+        link: ''
+      }
+    ])
 
     return {
-      essentialLinks: linksList,
+      essentialLinks,
       getAdminCode,
       getCookie,
       getLogo,
@@ -290,7 +288,7 @@ export default defineComponent({
     },
 
     setLinkList (_title: string, _caption: string, _icon: string, _url: string) {
-      linksList.push({ title: _title, caption: _caption, icon: _icon, url: _url, href: _url })
+      this.essentialLinks.push({ title: _title, caption: _caption, icon: _icon, link: _url })
     }
 
   }
