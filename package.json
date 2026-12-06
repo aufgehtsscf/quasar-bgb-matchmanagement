@@ -1,8 +1,8 @@
 {
   "name": "quasar-bgb-matchmanagement",
   "version": "0.0.1",
-  "description": "Plan the game",
-  "productName": "Auf geht's SCF",
+  "description": "Planungstool für Spieltage und Veranstaltungen der Fanclubs des SC Freiburg",
+  "productName": "BGB Spieltagsplanung",
   "author": "Bladimir Gonzalez <bladgonza@yahoo.com>",
   "private": true,
   "scripts": {
