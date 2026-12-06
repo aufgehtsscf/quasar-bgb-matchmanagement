@@ -113,7 +113,7 @@
             <q-item-section> Settings </q-item-section>
           </q-item>
 
-          <q-item to="/download" exact clickable v-ripple>
+          <q-item to="/download" exact clickable v-ripple v-if="!getCookie('isAdministrator')">
             <q-item-section avatar>
               <q-icon name="download" />
             </q-item-section>
