@@ -1,15 +1,11 @@
 const IsAdministrator = false
-const ApplicationCode = 'NGdoLbyd_330'
+const ApplicationCode = 'HOME'
 
 // emailjs
 const serviceID = 'service_1z8boq8'
 const templateID = 'template_uc9j4dn'
 const userID = 'z6CsuBOLcuYCsxNiZ'
 const FromName = 'Auf geht\'s SCF'
-
-// Orders
-const OrderId1 = 'd1f60978-f743-4b6e-88f1-ac7aa7885d2b'
-const OrderId2 = '8f26f0ad-d9d3-4c33-b1c9-f0560ee3ea11'
 
 const URLMatchManagementAPI = 'https://planthegame.ch'
 // const URLMatchManagementAPI = 'https://localhost:5200'
@@ -106,8 +102,6 @@ export { serviceID }
 export { templateID }
 export { userID }
 export { FromName }
-export { OrderId1 }
-export { OrderId2 }
 export { URLMatchManagementAPI }
 export { URLDownloadBGBBeitrittFGMitgliedsantrag }
 export { URLDownloadBGBBeitrittFGMitgliedsantragSVG }
