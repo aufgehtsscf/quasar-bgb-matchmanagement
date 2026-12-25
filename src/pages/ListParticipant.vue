@@ -91,9 +91,22 @@
       </div>
     </div>
 
-    <!-- Share -->
-    <div class="q-pa-md" style="max-width: 500px" v-if="getCookie('isAdministrator')" >
-      <q-btn class="bg-white text-primary" icon="share" label="Übersicht teilen" @click="setTextShareForWhatsApp(txtMatchName)" />
+    <!-- Share and ticket monitor -->
+    <div class="q-pa-md q-gutter-sm row items-center" style="max-width: 500px">
+      <q-btn
+        v-if="getCookie('isAdministrator')"
+        class="bg-white text-primary"
+        icon="share"
+        label="Übersicht teilen"
+        @click="setTextShareForWhatsApp(txtMatchName)"
+      />
+      <q-btn
+        class="bg-white text-primary"
+        icon="notifications_active"
+        label="Ticket-Monitor starten"
+        :disable="!txtMatchId"
+        @click="openTicketMonitor"
+      />
     </div>
 
     <!-- List of participants and tickets -->
@@ -198,6 +211,70 @@
 
           <q-card-actions class="text-primary" align="right">
             <q-btn flat label="Abbrechen" v-close-popup />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+
+      <q-dialog v-model="ticketMonitorDialog" persistent>
+        <q-card style="min-width: 350px; max-width: 500px; width: 100%">
+          <q-card-section>
+            <div class="text-h6">Ticket-Monitor starten</div>
+            <div class="text-caption">{{ txtMatchName }}</div>
+          </q-card-section>
+
+          <q-card-section class="q-pt-none">
+            <q-input
+              v-model="txtMonitorHomeTeam"
+              class="q-pt-md"
+              filled
+              dense
+              label="Heimteam"
+            />
+            <q-input
+              v-model="txtMonitorAwayTeam"
+              class="q-pt-md"
+              filled
+              dense
+              label="Auswärtsteam"
+            />
+            <q-input
+              v-model="txtMonitorRecipients"
+              class="q-pt-md"
+              filled
+              dense
+              label="E-Mail-Empfänger *"
+              hint="Mehrere Adressen mit Semikolon trennen"
+            />
+            <q-input
+              v-model="txtMonitorCategory"
+              class="q-pt-md"
+              filled
+              dense
+              label="Kategorie *"
+            />
+            <q-input
+              v-model.number="txtMonitorDurationHours"
+              class="q-pt-md"
+              filled
+              dense
+              type="number"
+              min="1"
+              step="1"
+              label="Laufzeit in Stunden *"
+            />
+            <div class="text-caption q-pt-md">Benachrichtigung: E-Mail</div>
+          </q-card-section>
+
+          <q-separator />
+
+          <q-card-actions align="right">
+            <q-btn flat label="Abbrechen" :disable="ticketMonitorLoading" v-close-popup />
+            <q-btn
+              color="primary"
+              label="Monitor starten"
+              :loading="ticketMonitorLoading"
+              @click="createTicketMonitor"
+            />
           </q-card-actions>
         </q-card>
       </q-dialog>
@@ -558,6 +635,7 @@ let _URLMatch
 let _URLParticipant
 let _URLMember
 let _URLTeam
+let _URLTicketMonitor
 
 export default {
   name: 'ListParticipant',
@@ -600,6 +678,20 @@ export default {
         })
       },
 
+      onTicketMonitorCreated () {
+        $q.notify({
+          type: 'positive',
+          message: 'Ticket-Monitor wurde erfolgreich gestartet!'
+        })
+      },
+
+      onTicketMonitorFailed (message) {
+        $q.notify({
+          type: 'negative',
+          message
+        })
+      },
+
       onAssignmentCreated () {
         $q.notify({
           type: 'positive',
@@ -639,6 +731,13 @@ export default {
       editParticipant: ref(false),
       delParticipant: ref(false),
       share: ref(false),
+      ticketMonitorDialog: ref(false),
+      ticketMonitorLoading: ref(false),
+      txtMonitorHomeTeam: ref(''),
+      txtMonitorAwayTeam: ref(''),
+      txtMonitorRecipients: ref(''),
+      txtMonitorCategory: ref(''),
+      txtMonitorDurationHours: ref(null),
 
       addTicketAssignment: ref(false),
       editTicketAssignment: ref(false),
@@ -805,6 +904,69 @@ export default {
   },
 
   methods: {
+    openTicketMonitor () {
+      this.txtMonitorHomeTeam = _constHomeTeam.value
+      this.txtMonitorAwayTeam = _constAwayTeam.value
+      this.txtMonitorRecipients = ''
+      this.txtMonitorCategory = ''
+      this.txtMonitorDurationHours = null
+      this.ticketMonitorDialog = true
+    },
+
+    async createTicketMonitor () {
+      const recipients = this.txtMonitorRecipients
+        .split(';')
+        .map(recipient => recipient.trim())
+        .filter(Boolean)
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      const durationHours = Number(this.txtMonitorDurationHours)
+
+      if (recipients.length === 0 || recipients.some(recipient => !emailPattern.test(recipient))) {
+        this.onTicketMonitorFailed('Bitte gib mindestens eine gültige E-Mail-Adresse ein.')
+        return
+      }
+      if (recipients.join(';').length > 400) {
+        this.onTicketMonitorFailed('Die E-Mail-Empfänger dürfen zusammen höchstens 400 Zeichen lang sein.')
+        return
+      }
+      if (!this.txtMonitorCategory.trim()) {
+        this.onTicketMonitorFailed('Bitte gib eine Kategorie ein.')
+        return
+      }
+      if (!Number.isInteger(durationHours) || durationHours < 1) {
+        this.onTicketMonitorFailed('Die Laufzeit muss mindestens eine volle Stunde betragen.')
+        return
+      }
+
+      this.ticketMonitorLoading = true
+      try {
+        const response = await this.$axios.post(`${_URLTicketMonitor}/${_TenantId}`, {
+          homeTeam: this.txtMonitorHomeTeam.trim(),
+          awayTeam: this.txtMonitorAwayTeam.trim(),
+          notificationType: 'Email',
+          notificationTo: recipients,
+          category: this.txtMonitorCategory.trim(),
+          durationHours
+        })
+
+        if (response.status !== 201) {
+          this.onTicketMonitorFailed(`Unerwarteter Status beim Erstellen des Ticket-Monitors: ${response.status}`)
+          return
+        }
+
+        this.ticketMonitorDialog = false
+        this.onTicketMonitorCreated()
+      } catch (error) {
+        const responseData = error.response && error.response.data
+        const message = typeof responseData === 'string'
+          ? responseData
+          : (responseData && (responseData.message || responseData.title)) || error.message
+        this.onTicketMonitorFailed(message || 'Ticket-Monitor konnte nicht erstellt werden.')
+      } finally {
+        this.ticketMonitorLoading = false
+      }
+    },
+
     getCardStyle (i) {
       const depth = i - this.currentIndex
 
@@ -920,6 +1082,7 @@ export default {
       _URLParticipant = URLMatchManagementAPI + '/Participant'
       _URLMember = URLMatchManagementAPI + '/Member'
       _URLTeam = URLMatchManagementAPI + '/Team'
+      _URLTicketMonitor = URLMatchManagementAPI + '/TicketMonitor'
 
       this.activeMatchObject = []
       this.teamImages = []
