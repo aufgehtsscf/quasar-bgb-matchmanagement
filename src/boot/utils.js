@@ -7,8 +7,8 @@ const templateID = 'template_uc9j4dn'
 const userID = 'z6CsuBOLcuYCsxNiZ'
 const FromName = 'Auf geht\'s SCF'
 
-// const URLMatchManagementAPI = 'https://planthegame.ch'
-const URLMatchManagementAPI = 'https://localhost:5200'
+const URLMatchManagementAPI = 'https://planthegame.ch'
+// const URLMatchManagementAPI = 'https://localhost:5200'
 const URLDownloadBGBBeitrittFGMitgliedsantrag = 'https://fanclub-bgb.github.io/assets/pdfs/BGB_Beitritt-FG_Mitgliedsantrag.pdf'
 const URLDownloadBGBBeitrittFGMitgliedsantragSVG = 'https://fanclub-bgb.github.io/assets/BGB_Beitritt-FG_Mitgliedsantrag.svg'
 
