@@ -101,6 +101,7 @@
         @click="setTextShareForWhatsApp(txtMatchName)"
       />
       <q-btn
+        v-if="txtHomeTeam === 'SC_Freiburg'"
         class="bg-white text-primary"
         icon="notifications_active"
         label="Ticket-Monitor starten"
@@ -245,12 +246,13 @@
               label="E-Mail-Empfänger *"
               hint="Mehrere Adressen mit Semikolon trennen"
             />
-            <q-input
+            <q-select
               v-model="txtMonitorCategory"
               class="q-pt-md"
               filled
               dense
               label="Kategorie *"
+              :options="ticketMonitorCategoryOptions"
             />
             <q-input
               v-model.number="txtMonitorDurationHours"
@@ -738,6 +740,23 @@ export default {
       txtMonitorRecipients: ref(''),
       txtMonitorCategory: ref(''),
       txtMonitorDurationHours: ref(null),
+      ticketMonitorCategoryOptions: [
+        'Kat. 1',
+        'Kat. 2',
+        'Kat. 3',
+        'Kat. 4',
+        'Kat. 5',
+        'Kat. 6',
+        'Kat. 7',
+        'Stehplatz Nordtribüne',
+        'Stehplatz Südtribüne',
+        'Kat. 1 Sichteinschränkung',
+        'Kat. 2 Sichteinschränkung',
+        'Kat. 3 Sichteinschränkung',
+        'Kat. 4 Sichteinschränkung',
+        'Kat. 5 Sichteinschränkung',
+        'Kat. 6 Sichteinschränkung'
+      ],
 
       addTicketAssignment: ref(false),
       editTicketAssignment: ref(false),
@@ -941,8 +960,8 @@ export default {
       this.ticketMonitorLoading = true
       try {
         const response = await this.$axios.post(`${_URLTicketMonitor}/${_TenantId}`, {
-          homeTeam: this.txtMonitorHomeTeam.trim(),
-          awayTeam: this.txtMonitorAwayTeam.trim(),
+          homeTeam: this.txtMonitorHomeTeam.trim().replaceAll('_', ' '),
+          awayTeam: this.txtMonitorAwayTeam.trim().replaceAll('_', ' '),
           notificationType: 'Email',
           notificationTo: recipients,
           category: this.txtMonitorCategory.trim(),
@@ -1067,7 +1086,7 @@ export default {
         return 'bg-womenleague'
       } else if (homeTeam === 'Freiburg_II') {
         return 'bg-thirdleague'
-      } else if (awayTeam === 'Freiburg') {
+      } else if (awayTeam === 'SC_Freiburg') {
         return 'bg-awaygame'
       } else if (homeTeam === '' && awayTeam === '') {
         return 'bg-event'
