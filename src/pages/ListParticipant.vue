@@ -254,15 +254,14 @@
               label="Kategorie *"
               :options="ticketMonitorCategoryOptions"
             />
-            <q-input
-              v-model.number="txtMonitorDurationHours"
+            <q-select
+              v-model="txtMonitorDurationHours"
               class="q-pt-md"
               filled
               dense
-              type="number"
-              min="1"
-              step="1"
-              label="Laufzeit in Stunden *"
+              label="Dauer in Stunden *"
+              :options="ticketMonitorDurationOptions"
+              options-selected-class="text-deep-orange"
             />
             <div class="text-caption q-pt-md">Benachrichtigung: E-Mail</div>
           </q-card-section>
@@ -741,6 +740,7 @@ export default {
       txtMonitorRecipients: ref(''),
       txtMonitorCategory: ref(''),
       txtMonitorDurationHours: ref(null),
+      ticketMonitorDurationOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
       ticketMonitorCategoryOptions: [
         'Kat. 1',
         'Kat. 2',
@@ -956,8 +956,8 @@ export default {
         this.onTicketMonitorFailed('Bitte gib eine Kategorie ein.')
         return
       }
-      if (!Number.isInteger(durationHours) || durationHours < 1) {
-        this.onTicketMonitorFailed('Die Laufzeit muss mindestens eine volle Stunde betragen.')
+      if (!Number.isInteger(durationHours) || durationHours < 1 || durationHours > 10) {
+        this.onTicketMonitorFailed('Bitte wähle eine Laufzeit zwischen 1 und 10 Stunden.')
         return
       }
 
