@@ -31,7 +31,7 @@
               <q-badge floating color="teal">{{ member.numberOfParticipations }}</q-badge>
             </q-avatar>
             <q-avatar size="50px" v-if="member.avatar !== ''">
-              <img :src="getAvatar(member.avatar)">
+              <img :src="getAvatar(member.avatar, avatarImageList)">
               <q-badge floating color="teal">{{ member.numberOfParticipations }}</q-badge>
             </q-avatar>
           </q-item-section>
@@ -62,7 +62,7 @@
               <q-select
                 filled dense
                 v-model="txtAvatarNew"
-                :options="avatarImages"
+                :options="avatarImageList"
                 label="Avatar *"
                 :rules="[val => !!val || 'Avatar ist erforderlich']"
                 options-selected-class="text-deep-orange"
@@ -116,7 +116,7 @@
               <q-select
                 filled dense
                 v-model="txtAvatar"
-                :options="avatarImages"
+                :options="avatarImageList"
                 label="Avatar *"
                 :rules="[val => !!val || 'Avatar ist erforderlich']"
                 options-selected-class="text-deep-orange"
@@ -304,7 +304,7 @@ export default {
       getAvatar,
       getTeamImage,
       getEventImage,
-      avatarImages: [],
+      avatarImageList: [],
       selectedSeason: '',
       seasonOptions: [],
       URLMatchManagementAPI,
@@ -359,7 +359,7 @@ export default {
 
       this.memberObject = []
       this.teamImages = []
-      this.avatarImages = []
+      this.avatarImageList = []
 
       return Promise.resolve()
     },
@@ -368,7 +368,7 @@ export default {
       if (!_avatar) return null
       if (typeof _avatar === 'object') return _avatar
 
-      return this.avatarImages.find((el) => el.value === _avatar || el.label === _avatar) || {
+      return this.avatarImageList.find((el) => el.value === _avatar || el.label === _avatar) || {
         label: _avatar,
         value: _avatar,
         avatar: ''
@@ -399,7 +399,7 @@ export default {
                 const imageURL = res.data[index].imageURL || ''
                 this.teamImages.push({
                   label: teamName,
-                  value: teamName.replaceAll(' ', '_'),
+                  value: teamName,
                   image: imageURL ? URLMatchManagementAPI + imageURL : URLMatchManagementAPI + '/images/teams/QuestionMark.svg'
                 })
               }
@@ -419,7 +419,7 @@ export default {
 
     getTableAvatar () {
       return new Promise((resolve, reject) => {
-        this.avatarImages = []
+        this.avatarImageList = []
 
         this.$axios.get(`${_URLAvatar}/${_TenantId}`)
           .then((res) => {
@@ -427,13 +427,13 @@ export default {
               for (let index = 0; index < res.data.length; index++) {
                 const avatarName = res.data[index].name.trim()
                 const imageURL = res.data[index].imageURL || ''
-                this.avatarImages.push({
+                this.avatarImageList.push({
                   label: avatarName,
-                  value: avatarName.replaceAll(' ', '_'),
+                  value: avatarName,
                   avatar: imageURL ? URLMatchManagementAPI + imageURL : ''
                 })
               }
-              this.avatarImages.sort((a, b) => a.label.localeCompare(b.label))
+              this.avatarImageList.sort((a, b) => a.label.localeCompare(b.label))
               resolve()
             } else {
               console.log('Unexpected status code:', res.status)

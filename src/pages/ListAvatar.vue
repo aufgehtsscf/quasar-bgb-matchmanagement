@@ -212,7 +212,7 @@ export default {
     },
 
     addAvatarSave (_avatar, _file) {
-      const avatarName = _avatar.replaceAll('.', '').trim()
+      const avatarName = _avatar.trim()
       if (this.avatarObject.some(el => el.avatar === avatarName)) {
         this.onAvatarAlreadyExists()
         return
@@ -236,7 +236,7 @@ export default {
     },
 
     editAvatarSave (_avatarId, _avatar, _avatarOld, _file) {
-      const avatarName = _avatar.replaceAll('.', '').trim()
+      const avatarName = _avatar.trim()
       if (this.avatarObject.some(el => el.avatar === avatarName && avatarName !== _avatarOld)) {
         this.onAvatarAlreadyExists()
         return

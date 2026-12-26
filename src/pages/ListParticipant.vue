@@ -101,7 +101,7 @@
         @click="setTextShareForWhatsApp(txtMatchName)"
       />
       <q-btn
-        v-if="txtHomeTeam === 'SC_Freiburg'"
+        v-if="txtHomeTeam === homeTeamFromTenant"
         class="bg-white text-primary"
         icon="notifications_active"
         label="Ticket-Monitor starten"
@@ -139,7 +139,7 @@
               <q-badge floating color="teal" v-if="isReservation(el.presentParticipantArrival, txtDoorOpeningTime)">reservieren</q-badge>
             </q-avatar>
             <q-avatar size="70px" v-if="el.presentParticipantParticipantAvatar !== ''">
-              <img :src="getAvatar(el.presentParticipantParticipantAvatar)">
+              <img :src="getAvatar(el.presentParticipantParticipantAvatar, avatarImageList)">
               <q-badge floating color="teal" v-if="isReservation(el.presentParticipantArrival, txtDoorOpeningTime)">reservieren</q-badge>
             </q-avatar>
           </q-item-section>
@@ -637,6 +637,7 @@ let _URLMatch
 let _URLParticipant
 let _URLMember
 let _URLTeam
+let _URLAvatar
 let _URLTicketMonitor
 
 export default {
@@ -811,6 +812,7 @@ export default {
       getEventImage,
       URLMatchManagementAPI,
       teamImages: [],
+      avatarImageList: [],
 
       activeMatchObject: [
         {
@@ -914,8 +916,10 @@ export default {
     this.setVariables().then(() => {
       this.getTenantId().then(() => {
         this.getTableTeam().then(() => {
-          this.getTableMember().then(() => {
-            this.getTableActiveMatch()
+          this.getTableAvatar().then(() => {
+            this.getTableMember().then(() => {
+              this.getTableActiveMatch()
+            })
           })
         })
       })
@@ -960,8 +964,8 @@ export default {
       this.ticketMonitorLoading = true
       try {
         const response = await this.$axios.post(`${_URLTicketMonitor}/${_TenantId}`, {
-          homeTeam: this.txtMonitorHomeTeam.trim().replaceAll('_', ' '),
-          awayTeam: this.txtMonitorAwayTeam.trim().replaceAll('_', ' '),
+          homeTeam: this.txtMonitorHomeTeam.trim(),
+          awayTeam: this.txtMonitorAwayTeam.trim(),
           notificationType: 'Email',
           notificationTo: recipients,
           category: this.txtMonitorCategory.trim(),
@@ -1082,11 +1086,7 @@ export default {
     },
 
     getColorClass (homeTeam, awayTeam) {
-      if (homeTeam === 'Freiburg_Frauen') {
-        return 'bg-womenleague'
-      } else if (homeTeam === 'Freiburg_II') {
-        return 'bg-thirdleague'
-      } else if (awayTeam === 'SC_Freiburg') {
+      if (awayTeam === _constHomeTeamFromTenant.value) {
         return 'bg-awaygame'
       } else if (homeTeam === '' && awayTeam === '') {
         return 'bg-event'
@@ -1101,10 +1101,12 @@ export default {
       _URLParticipant = URLMatchManagementAPI + '/Participant'
       _URLMember = URLMatchManagementAPI + '/Member'
       _URLTeam = URLMatchManagementAPI + '/Team'
+      _URLAvatar = URLMatchManagementAPI + '/Avatar'
       _URLTicketMonitor = URLMatchManagementAPI + '/TicketMonitor'
 
       this.activeMatchObject = []
       this.teamImages = []
+      this.avatarImageList = []
       this.participantObject = []
       this.presentParticipantObject = []
       this.ticketObject = []
@@ -1135,11 +1137,41 @@ export default {
                 const imageURL = res.data[index].imageURL || ''
                 this.teamImages.push({
                   label: teamName,
-                  value: teamName.replaceAll(' ', '_'),
+                  value: teamName,
                   image: imageURL ? URLMatchManagementAPI + imageURL : URLMatchManagementAPI + '/images/teams/QuestionMark.svg'
                 })
               }
               this.teamImages.sort((a, b) => a.label.localeCompare(b.label))
+              resolve()
+            } else {
+              console.log('Unexpected status code:', res.status)
+              reject(new Error('Unexpected status code'))
+            }
+          })
+          .catch((err) => {
+            console.log(err)
+            reject(err)
+          })
+      })
+    },
+
+    getTableAvatar () {
+      return new Promise((resolve, reject) => {
+        this.avatarImageList = []
+
+        this.$axios.get(`${_URLAvatar}/${_TenantId}`)
+          .then((res) => {
+            if (res.status === 200) {
+              for (let index = 0; index < res.data.length; index++) {
+                const avatarName = res.data[index].name.trim()
+                const imageURL = res.data[index].imageURL || ''
+                this.avatarImageList.push({
+                  label: avatarName,
+                  value: avatarName,
+                  avatar: imageURL ? URLMatchManagementAPI + imageURL : ''
+                })
+              }
+              this.avatarImageList.sort((a, b) => a.label.localeCompare(b.label))
               resolve()
             } else {
               console.log('Unexpected status code:', res.status)

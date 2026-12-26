@@ -478,7 +478,7 @@
                 class="overlapping"
                 :style="`left: ${n * 32}px`"
                 >
-                <img :src="getAvatar(el.participantAvatar)" v-if="n <= 9">
+                <img :src="getAvatar(el.participantAvatar, avatarImageList)" v-if="n <= 9">
               </q-avatar>
             </div>
 
@@ -490,7 +490,7 @@
                 class="overlapping"
                 :style="`left: ${(n - 10) * 32}px`"
                 >
-                <img :src="getAvatar(el.participantAvatar)" v-if="n > 9 && n <= 19">
+                <img :src="getAvatar(el.participantAvatar, avatarImageList)" v-if="n > 9 && n <= 19">
               </q-avatar>
             </div>
 
@@ -502,7 +502,7 @@
                 class="overlapping"
                 :style="`left: ${(n - 20) * 32}px`"
                 >
-                <img :src="getAvatar(el.participantAvatar)" v-if="n > 19 && n <= 29">
+                <img :src="getAvatar(el.participantAvatar, avatarImageList)" v-if="n > 19 && n <= 29">
               </q-avatar>
             </div>
 
@@ -514,7 +514,7 @@
                 class="overlapping"
                 :style="`left: ${(n - 30) * 32}px`"
                 >
-                <img :src="getAvatar(el.participantAvatar)" v-if="n > 29 && n <= 39">
+                <img :src="getAvatar(el.participantAvatar, avatarImageList)" v-if="n > 29 && n <= 39">
               </q-avatar>
             </div>
 
@@ -526,7 +526,7 @@
                 class="overlapping"
                 :style="`left: ${(n - 40) * 32}px`"
                 >
-                <img :src="getAvatar(el.participantAvatar)" v-if="n > 39">
+                <img :src="getAvatar(el.participantAvatar, avatarImageList)" v-if="n > 39">
               </q-avatar>
             </div>
           </q-card-section>
@@ -615,6 +615,7 @@ let _URLMatch
 let _URLParticipant
 let _URLMember
 let _URLTeam
+let _URLAvatar
 
 export default {
   name: 'ListMatch',
@@ -708,6 +709,7 @@ export default {
       getTeamImage,
       getEventImage,
       teamImages: [],
+      avatarImageList: [],
       selectedSeason: '',
       seasonOptions: [],
       URLMatchManagementAPI,
@@ -767,9 +769,11 @@ export default {
     this.setVariables().then(() => {
       this.getTenantId().then(() => {
         this.getTableTeam().then(() => {
-          this.getTableMember().then(() => {
-            this.getTableActiveMatch()
-            this.getTableInactiveMatch()
+          this.getTableAvatar().then(() => {
+            this.getTableMember().then(() => {
+              this.getTableActiveMatch()
+              this.getTableInactiveMatch()
+            })
           })
         })
       })
@@ -784,10 +788,12 @@ export default {
       _URLParticipant = URLMatchManagementAPI + '/Participant'
       _URLMember = URLMatchManagementAPI + '/Member'
       _URLTeam = URLMatchManagementAPI + '/Team'
+      _URLAvatar = URLMatchManagementAPI + '/Avatar'
 
       this.activeMatchObject = []
       this.inactiveMatchObject = []
       this.teamImages = []
+      this.avatarImageList = []
 
       return Promise.resolve()
     },
@@ -922,11 +928,41 @@ export default {
                 const imageURL = res.data[index].imageURL || ''
                 this.teamImages.push({
                   label: teamName,
-                  value: teamName.replaceAll(' ', '_'),
+                  value: teamName,
                   image: imageURL ? URLMatchManagementAPI + imageURL : URLMatchManagementAPI + '/images/teams/QuestionMark.svg'
                 })
               }
               this.teamImages.sort((a, b) => a.label.localeCompare(b.label))
+              resolve()
+            } else {
+              console.log('Unexpected status code:', res.status)
+              reject(new Error('Unexpected status code'))
+            }
+          })
+          .catch((err) => {
+            console.log(err)
+            reject(err)
+          })
+      })
+    },
+
+    getTableAvatar () {
+      return new Promise((resolve, reject) => {
+        this.avatarImageList = []
+
+        this.$axios.get(`${_URLAvatar}/${_TenantId}`)
+          .then((res) => {
+            if (res.status === 200) {
+              for (let index = 0; index < res.data.length; index++) {
+                const avatarName = res.data[index].name.trim()
+                const imageURL = res.data[index].imageURL || ''
+                this.avatarImageList.push({
+                  label: avatarName,
+                  value: avatarName,
+                  avatar: imageURL ? URLMatchManagementAPI + imageURL : ''
+                })
+              }
+              this.avatarImageList.sort((a, b) => a.label.localeCompare(b.label))
               resolve()
             } else {
               console.log('Unexpected status code:', res.status)

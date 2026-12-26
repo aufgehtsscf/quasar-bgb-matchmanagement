@@ -1,5 +1,5 @@
 const IsAdministrator = false
-const ApplicationCode = 'NGdoLbyd_330'
+const ApplicationCode = 'HOME'
 
 // emailjs
 const serviceID = 'service_1z8boq8'
@@ -79,9 +79,13 @@ const getLogo = function (_adminCode) {
   return URLMatchManagementAPI + '/images/' + _adminCode + '/Logo.png'
 }
 
-const getAvatar = function (_avatar) {
-  if (_avatar === '') return URLMatchManagementAPI + '/images/avatars/Placeholder.png'
-  else return URLMatchManagementAPI + '/images/avatars/' + _avatar.replaceAll(' ', '_') + '.png'
+const getAvatar = function (_avatar, avatarImageList = []) {
+  const lookupList = Array.isArray(avatarImageList) && avatarImageList.length
+    ? avatarImageList
+    : (this?.avatarImageList || [])
+
+  const avatarImage = lookupList.find(el => el.value === _avatar)?.avatar
+  return avatarImage || URLMatchManagementAPI + '/images/avatars/Placeholder.png'
 }
 
 const getTeamImage = function (_team, teamImageList = []) {
